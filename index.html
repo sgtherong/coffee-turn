@@ -7,8 +7,8 @@
   <meta name="description" content="토니, 코비, 영의 3인 및 2인 커피 순번을 각각 관리하는 공유 웹앱" />
   <title>Coffee Turn · 오늘은 누가 살까?</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="stylesheet" href="./styles.css" />
-  <script type="module" src="./app.js?v=20261112-order2"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261208-history1" />
+  <script type="module" src="./app.js?v=20261208-history1"></script>
 </head>
 <body>
   <main class="shell">
@@ -63,7 +63,12 @@
       </section>
 
       <section class="history-panel">
-        <div class="section-head"><div><h2>최근 커피 기록</h2><p class="section-subtitle">두 모드의 구매 기록을 함께 표시합니다.</p></div><button id="undo" type="button" class="outline-button" disabled>마지막 구매 취소</button></div>
+        <div class="section-head"><div><h2>최근 커피 기록</h2><p class="section-subtitle">3인 모드와 2인 모드를 구분해 확인할 수 있어요.</p></div><button id="undo" type="button" class="outline-button" disabled>전체 마지막 구매 취소</button></div>
+        <div class="history-tabs" role="group" aria-label="구매 기록 모드 선택">
+          <button type="button" data-history-mode="ABC" class="history-tab active" aria-pressed="true">3인 모드 기록</button>
+          <button type="button" data-history-mode="AB" class="history-tab" aria-pressed="false">2인 모드 기록</button>
+        </div>
+        <div class="history-summary"><span id="history-count">3인 모드 · 총 0회 구매</span><span>최근 200건 범위 내 조회</span></div>
         <div id="history" class="history-list"><p class="empty">아직 커피 구매 기록이 없어요.</p></div>
       </section>
 
