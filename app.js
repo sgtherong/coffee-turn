@@ -1,5 +1,5 @@
 import { firebaseConfig } from './firebase-config.js';
-import { MEMBERS, displayName, initialState, normalizedState, buyerFor, purchaseTransition, undoTransition } from './rotation.js?v=20261112-order2';
+import { MEMBERS, displayName, initialState, normalizedState, buyerFor, purchaseTransition, undoTransition, historyForMode } from './rotation.js?v=20261208-history1';
 
 const $ = (id) => document.getElementById(id);
 const storageKey = 'coffee-turn-demo-v1';
@@ -24,6 +24,8 @@ function storageWritable() {
   } catch { return false; }
 }
 let mode = safeStorageGet('coffee-turn-mode') === 'AB' ? 'AB' : 'ABC';
+// History is a separate view; the active history tab never changes which mode is purchased.
+let historyMode = mode;
 let current = initialState();
 let history = [];
 let demo = false;
@@ -93,6 +95,12 @@ function render() {
   $('count-note').textContent = (mode === 'ABC' ? '3인' : '2인') + ' 모드 · 완료 ' + current.counts[mode] + '회';
   $('abc-count').textContent = '3인 구매 ' + current.counts.ABC + '회';
   $('ab-count').textContent = '2인 구매 ' + current.counts.AB + '회';
+  document.querySelectorAll('[data-history-mode]').forEach((button) => {
+    const selected = button.dataset.historyMode === historyMode;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  $('history-count').textContent = (historyMode === 'ABC' ? '3인' : '2인') + ' 모드 · 총 ' + current.counts[historyMode] + '회 구매';
   document.querySelectorAll('[data-mode]').forEach((button) => {
     const active = button.dataset.mode === mode;
     button.classList.toggle('active', active);
@@ -119,13 +127,14 @@ function render() {
   $('rotation-order').textContent = upcoming.map(displayName).join(' → ') + ' → ' + displayName(upcoming[0]);
   const list = $('history');
   list.replaceChildren();
-  if (history.length === 0) {
+  const shownHistory = historyForMode(history, historyMode, 20);
+  if (shownHistory.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'empty';
-    empty.textContent = '아직 커피 구매 기록이 없어요.';
+    empty.textContent = (historyMode === 'ABC' ? '3인' : '2인') + ' 모드의 최근 구매 기록이 없어요.';
     list.append(empty);
   } else {
-    history.slice(0, 20).forEach((event) => {
+    shownHistory.forEach((event) => {
       const item = document.createElement('div');
       item.className = 'history-item';
       const ico = document.createElement('div');
@@ -139,11 +148,8 @@ function render() {
       const sub = document.createElement('div');
       sub.className = 'history-sub';
       sub.textContent = formatDate(event.createdAt) + ' · ' + (event.actor ?? '사용자');
-      const tag = document.createElement('span');
-      tag.className = 'history-mode';
-      tag.textContent = event.mode === 'ABC' ? '3인' : '2인';
       main.append(title, sub);
-      item.append(ico, main, tag);
+      item.append(ico, main);
       list.append(item);
     });
   }
@@ -278,7 +284,7 @@ async function startFirebase() {
       if (persistentLoginAvailable) show($('error-banner'), false);
       render();
     }, (error) => { ready = false; $('connection').textContent = '연결 오류'; reportError(friendlyError(error)); render(); });
-    unsubscribeEvents = firestore.onSnapshot(firestore.query(eventsCollection, firestore.orderBy('createdAt', 'desc'), firestore.limit(30)), (snapshot) => {
+    unsubscribeEvents = firestore.onSnapshot(firestore.query(eventsCollection, firestore.orderBy('createdAt', 'desc'), firestore.limit(200)), (snapshot) => {
       history = snapshot.docs.map((entry) => ({ ...entry.data(), id: entry.id }));
       render();
     }, (error) => reportError('기록 조회 실패: ' + friendlyError(error)));
@@ -289,7 +295,14 @@ $('undo').addEventListener('click', undoCoffee);
 document.querySelectorAll('[data-mode]').forEach((button) => {
   button.addEventListener('click', () => {
     mode = button.dataset.mode;
+    historyMode = mode;
     safeStorageSet('coffee-turn-mode', mode);
+    render();
+  });
+});
+document.querySelectorAll('[data-history-mode]').forEach((button) => {
+  button.addEventListener('click', () => {
+    historyMode = button.dataset.historyMode;
     render();
   });
 });
