@@ -5,3 +5,11 @@
 .auth-diagnostics summary{cursor:pointer;font-weight:700}
 .auth-diagnostics-text{white-space:pre-line;line-height:1.9;margin:11px 0;font-variant-numeric:tabular-nums}
 #login-note{margin-top:14px;margin-bottom:0}
+
+.history-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:18px 0 12px;padding:5px;background:#eef0e9;border-radius:14px}
+.history-tab{appearance:none;background:transparent;border:1px solid transparent;border-radius:11px;padding:11px 8px;font-size:13px;font-weight:750;color:#758278;cursor:pointer}
+.history-tab.active{background:#fffefa;color:var(--green);border-color:#d5e8d9;box-shadow:0 3px 12px #355d3c13}
+.history-tab:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.history-summary{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);margin:0 1px 7px}
+.history-summary #history-count{font-weight:750;color:var(--green)}
+@media(max-width:510px){.history-tab{font-size:12px}.history-summary{font-size:10px}}
