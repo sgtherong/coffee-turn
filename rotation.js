@@ -46,3 +46,11 @@ export function undoTransition(state, event) {
     lastEventId: event.previousLastEventId ?? null
   };
 }
+
+/** Already ordered newest-first by Firestore. Preserve original order and IDs. */
+export function historyForMode(events, mode, limit = 20) {
+  if (!Object.hasOwn(MEMBERS, mode)) throw new Error('알 수 없는 순번 모드입니다.');
+  return (Array.isArray(events) ? events : [])
+    .filter(event => event && event.mode === mode)
+    .slice(0, limit);
+}
